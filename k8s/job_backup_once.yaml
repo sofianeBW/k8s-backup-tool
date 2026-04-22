@@ -1,0 +1,35 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: backup-job-manual
+  annotations:
+    description: "backup manuel one-shot pour test"
+    owner: "team-ops"
+    version: "v1.0"
+spec:
+     backoffLimit: 3
+     activeDeadlineSeconds: 300
+     template:
+        metadata:
+          labels:
+            app: backup-tool
+            job-type: manual
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: backup
+              image: backup-tool:v1
+              imagePullPolicy: Never
+              env:
+                - name: BACKUP_SOURCE
+                  value: "/data/source"
+                - name: BACKUP_DEST
+                  value: "/data/backups"
+                - name: MAX_BACKUPS
+                  value: "7"
+              volumeMounts:
+                - name: data-volume
+                  mountPath: /data
+          volumes:
+            - name: data-volume
+              emptyDir: {}

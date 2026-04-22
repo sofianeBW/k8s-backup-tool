@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backup-config
+  annotations:
+    managed-by: "kubectl"
+data:
+  BACKUP_SOURCE: "/data/source"
+  BACKUP_DEST: "/data/backups"
+  MAX_BACKUPS: "7"

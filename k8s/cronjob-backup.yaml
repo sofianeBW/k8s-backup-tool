@@ -1,0 +1,38 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-daily
+  annotations:
+    description: "backup automatique chaque jour à 2h"
+    schedule-info: "Quotidien - 2:00 UTC"
+    owner: "team-ops"
+spec:
+  schedule: "0 2 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 2
+  startingDeadlineSeconds: 60
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 600
+      template:
+        metadata:
+          labels:
+            app: backup-tool
+            job-type: scheduled
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: backup
+              image: backup-tool:v1
+              imagePullPolicy: Never
+              envFrom:
+                - configMapRef:
+                    name: backup-config
+              volumeMounts:
+                - name: data-volume
+                  mountPath: /data
+          volumes:
+            - name: data-volume
+              emptyDir: {}
